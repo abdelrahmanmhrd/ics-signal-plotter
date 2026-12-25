@@ -134,6 +134,9 @@ def stream_gcode(lines, port=None, pen_up=None, pen_down=None,
             if on_progress and sent % 25 == 0:
                 on_progress(sent, len(lines))
         session.pen_up()
+    except KeyboardInterrupt:
+        stop_safely(session)
+        return False, sent, None, 'interrupted by operator'
     finally:
         session.close()
     return True, sent, None, None

@@ -7,16 +7,19 @@ from the math**. No images, no tracing, no vectorizing.
 
 ## Status
 
-Building. Components:
+Done and dry-run verified (97 tests passing; no hardware run yet).
 
 | File | Purpose | Status |
 |---|---|---|
-| `signals_core.py` | expression parser/evaluator + classification + window logic | done (63 tests) |
-| `stroke_font.py` | single-stroke vector font (box text drawn by the pen) | building |
-| `gcode_gen.py` | strokes → G-code in the machine's dialect | building |
-| `grbl_session.py` | serial GRBL session (copied from the proven beta3 layer) | building |
-| `preview.py` | WYSIWYG preview of the exact pen strokes | building |
-| `signal_plot.py` | CLI entry: prompt → preview → confirm → stream | building |
+| `signals_core.py` | expression parser/evaluator + classification + window logic | done |
+| `stroke_font.py` | single-stroke vector font (box text drawn by the pen) | done |
+| `gcode_gen.py` | strokes → G-code in the machine's dialect | done |
+| `grbl_session.py` | serial GRBL session (copied from the proven beta3 layer) | done |
+| `preview.py` | WYSIWYG preview of the exact pen strokes | done |
+| `signal_plot.py` | CLI entry: prompt → preview → confirm → stream | done |
+
+Outputs land in `out/`: `<slug>.gcode` (machine-ready, validated against
+the dialect) and `<slug>_preview.png` (the exact strokes).
 
 ## Machine dialect (matches the proven beta3 profile)
 
@@ -57,13 +60,30 @@ python3 -m venv .venv
 ## Usage
 
 ```bash
-.venv/bin/python signal_plot.py            # interactive prompt
-.venv/bin/python signal_plot.py "u(t-3)" --mode 1
+.venv/bin/python signal_plot.py                          # interactive prompt
+.venv/bin/python signal_plot.py "u(t-3)" --mode 1        # normal mode
+.venv/bin/python signal_plot.py "2*sin(2*t-1)+u(t-3)" --mode 2   # 2x mode
+.venv/bin/python signal_plot.py "tan(t)" --no-send        # G-code only, no machine
 ```
 
-Flow: type signal → pick mode (1 = normal, 2 = 2x) → preview shows exactly
-what the pen draws → `y/N` confirm → G-code streams to GRBL and is saved to
-`out/<slug>.gcode`.
+Flags: `--mode 1|2`, `--no-send`, `--yes` (skip confirm),
+`--no-preview`, `--port /dev/cu.usbmodem...`, `--up=/--down=` pen
+overrides (e.g. `--down='M3 S20'` for a lighter press).
+
+Flow: type signal → pick mode (1 = normal, 2 = 2x) → preview shows
+exactly what the pen draws → `y/N` confirm → G-code streams to GRBL
+line-by-line with ok-acks, Ctrl-C stops safely with the pen up.
+
+Before every hardware run: pencil tip at the paper **center**,
+power-cycle the Arduino (machine (0,0) = paper center), then run.
+
+Examples of what the classification box shows:
+
+```
+u(t-3)      cos(t)          u(t-9)  (window follows the signal,
+neither     even             ...     axes skipped: origin outside)
+aperiodic   periodic         ...
+```
 
 ## Tests
 

@@ -221,10 +221,14 @@ def build_plot(expr, center, window_units, mm_per_unit,
     if axes:
         strokes += axis_strokes()
     strokes += curve
-    strokes += box_strokes([expr.pretty, symmetry, periodicity])
+    box = box_strokes([expr.pretty, symmetry, periodicity])
+    strokes += box
 
     return {
         'strokes': strokes,
+        'axes_strokes': axis_strokes() if axes else [],
+        'curve_strokes': curve,
+        'box_strokes': box,
         'axes_drawn': axes,
         'center': center,
         'window_units': window_units,
