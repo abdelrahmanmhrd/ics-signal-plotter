@@ -9,14 +9,14 @@ from the math**. No images, no tracing, no vectorizing.
 
 Building. Components:
 
-| File | Purpose |
-|---|---|
-| `signals_core.py` | expression parser/evaluator + classification + window logic |
-| `stroke_font.py` | single-stroke vector font (box text drawn by the pen) |
-| `gcode_gen.py` | strokes → G-code in the machine's dialect |
-| `grbl_session.py` | serial GRBL session (copied from the proven beta3 layer) |
-| `preview.py` | WYSIWYG preview of the exact pen strokes |
-| `signal_plot.py` | CLI entry: prompt → preview → confirm → stream |
+| File | Purpose | Status |
+|---|---|---|
+| `signals_core.py` | expression parser/evaluator + classification + window logic | done (63 tests) |
+| `stroke_font.py` | single-stroke vector font (box text drawn by the pen) | building |
+| `gcode_gen.py` | strokes → G-code in the machine's dialect | building |
+| `grbl_session.py` | serial GRBL session (copied from the proven beta3 layer) | building |
+| `preview.py` | WYSIWYG preview of the exact pen strokes | building |
+| `signal_plot.py` | CLI entry: prompt → preview → confirm → stream | building |
 
 ## Machine dialect (matches the proven beta3 profile)
 
