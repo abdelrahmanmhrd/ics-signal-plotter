@@ -151,7 +151,7 @@ class TestEmission:
             assert '$' not in s
 
     def test_validate_accepts_own_output(self):
-        for text in ('sin(t)', 'u(t-3)', 'tan(t)', '2*r(t-1)/t',
+        for text in ('sin(t)', 'u(t-3)', 'tan(t)', '2*ramp(t-1)/t',
                      'sin(t-9)', 'tri(t)*cos(t)'):
             plot, _ = build(text)
             lines = gg.emit_gcode(plot)

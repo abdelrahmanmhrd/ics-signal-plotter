@@ -42,7 +42,7 @@ the dialect) and `<slug>_preview.png` (the exact strokes).
 ## Signal definitions
 
 - `u(t)` unit step: 1 for t ≥ 0
-- `r(t)` ramp: t·u(t)
+- `ramp(t)`: t·u(t) (shorthand `r(t)` also accepted)
 - `rect(t)`: 1 for |t| ≤ 0.5
 - `tri(t)`: 1 − |t| for |t| ≤ 1, else 0
 - `sinc(t)`: sin(πt)/(πt), sinc(0) = 1

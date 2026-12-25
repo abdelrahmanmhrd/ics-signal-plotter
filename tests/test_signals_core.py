@@ -87,7 +87,14 @@ class TestDefinitions:
 
     def test_ramp(self):
         t = np.array([-2.0, 0.0, 3.0])
-        np.testing.assert_allclose(expr('r(t)')(t), [0, 0, 3])
+        np.testing.assert_allclose(expr('ramp(t)')(t), [0, 0, 3])
+
+    def test_ramp_short_alias(self):
+        t = np.array([-2.0, 1.5, 4.0])
+        np.testing.assert_allclose(expr('r(t)')(t), expr('ramp(t)')(t))
+
+    def test_ramp_displays_as_ramp(self):
+        assert SignalExpression('r(t-2)').pretty == 'ramp(t-2)'
 
     def test_rect(self):
         t = np.array([-0.6, -0.5, 0.0, 0.5, 0.6])
@@ -115,7 +122,7 @@ class TestSymmetry:
         ('tri(t)', 'even'),
         ('sinc(t)', 'even'),
         ('rect(t)', 'even'),
-        ('r(t)', 'neither'),
+        ('ramp(t)', 'neither'),
         ('sin(t-1)', 'neither'),
         ('u(t)', 'neither'),
         ('u(t)+u(-t)', 'even'),
@@ -153,7 +160,7 @@ class TestPeriodicity:
         ('sinh(t)', 'aperiodic'),
         ('sin(t)*u(t)', 'aperiodic'),
         ('sin(t)+sin(pi*t)', 'aperiodic'),
-        ('sin(t)+r(t)', 'aperiodic'),
+        ('sin(t)+ramp(t)', 'aperiodic'),
         ('u(t)+u(-t)', 'periodic'),        # constant 1
         ('exp(t)', 'aperiodic'),
     ])

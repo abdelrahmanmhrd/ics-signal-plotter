@@ -29,7 +29,7 @@ class TestGlyphData:
             assert sf.available(word) == []
 
     def test_expression_text_renderable(self):
-        text = '2*sin(2*t-1) + u(t-3) - 0.5*r(t)'
+        text = '2*sin(2*t-1) + u(t-3) - 0.5*ramp(t)'
         missing = sf.available(text)
         assert missing == [], f'unrenderable chars: {missing}'
 

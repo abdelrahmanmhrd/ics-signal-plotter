@@ -5,7 +5,7 @@ is parsed into a whitelisted AST and evaluated directly on numpy grids.
 
 Supported names:
     sin cos tan sinh cosh tanh asin acos atan   (aliases: arcsin, sin^-1, ...)
-    u r rect tri sinc
+    u ramp rect tri sinc
     constants: pi e tau
 Arithmetic: + - * / ** and parentheses. Mirroring is just ``f(-t)``.
 """
@@ -60,7 +60,7 @@ FUNCTIONS = {
     'sin': np.sin, 'cos': np.cos, 'tan': np.tan,
     'sinh': np.sinh, 'cosh': np.cosh, 'tanh': np.tanh,
     'asin': np.arcsin, 'acos': np.arccos, 'atan': np.arctan,
-    'u': _u, 'r': _r, 'rect': _rect, 'tri': _tri, 'sinc': _sinc,
+    'u': _u, 'ramp': _r, 'rect': _rect, 'tri': _tri, 'sinc': _sinc,
     # harmless extras students often need alongside these
     'exp': np.exp, 'log': np.log, 'sqrt': np.sqrt,
 }
@@ -69,7 +69,7 @@ FUNCTIONS = {
 _ALIASES = {
     'arcsin': 'asin', 'arccos': 'acos', 'arctan': 'atan',
     'sin-1': 'asin', 'cos-1': 'acos', 'tan-1': 'atan',
-    'step': 'u', 'unitstep': 'u', 'ramp': 'r',
+    'step': 'u', 'unitstep': 'u', 'r': 'ramp',
 }
 
 CONSTANTS = {'pi': math.pi, 'e': math.e, 'tau': math.tau}
