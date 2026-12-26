@@ -3,7 +3,8 @@
 Standalone copy of the proven beta3 serial layer (live_common.py), so
 this project touches nothing outside its own directory. The behavior is
 identical: open the port, wait out the Arduino auto-reset, send lines
-one at a time and wait for the ``ok`` ack.
+one at a time and wait for the ``ok`` ack. Port auto-detection is
+cross-platform (macOS / Linux / Windows COM ports).
 
 Machine dialect defaults (grbl-servo profile):
     pen up   M3 S40
@@ -14,7 +15,6 @@ Operator overrides: --up='M3 S45' --down='M3 S20'
 
 from __future__ import annotations
 
-import glob
 import re
 import sys
 import time
@@ -40,13 +40,45 @@ def _overrides_from_argv():
 PEN_UP, PEN_DOWN = _overrides_from_argv()
 
 
+def _plausible_port(info):
+    """Wired USB-serial candidates only (skips Bluetooth internals)."""
+    desc = (info.description or '').lower()
+    dev = (info.device or '').lower()
+    if 'bluetooth' in desc:
+        return False
+    # macOS names every serial-ish thing /dev/cu.*; only wired USB
+    # adapters are /dev/cu.usbmodem* or /dev/cu.usbserial*
+    if dev.startswith('/dev/cu.') and not dev.startswith('/dev/cu.usb'):
+        return False
+    return True
+
+
 def find_port():
-    """First USB-serial device that looks like an Arduino."""
-    ports = sorted(glob.glob('/dev/cu.usbmodem*') +
-                   glob.glob('/dev/cu.usbserial*'))
-    if not ports:
-        raise SystemExit('no Arduino serial port found — plug the USB in')
-    return ports[0]
+    """First serial device that looks like an Arduino, on any OS.
+
+    Works on macOS (/dev/cu.usbmodem*), Linux (/dev/ttyUSB*, /dev/ttyACM*)
+    and Windows (COM3, ...) via pyserial's port list. Arduino boards are
+    preferred; Bluetooth and other non-USB serial endpoints are skipped.
+    """
+    try:
+        from serial.tools import list_ports
+        infos = list(list_ports.comports())
+    except Exception:
+        infos = []
+
+    fallback = None
+    for info in infos:
+        if not _plausible_port(info):
+            continue
+        if 'arduino' in (info.description or '').lower():
+            return info.device
+        if fallback is None:
+            fallback = info
+    if fallback is not None:
+        return fallback.device
+    raise SystemExit(
+        'no serial port found — plug the Arduino in '
+        '(on Windows you can pass --port COM3)')
 
 
 class GrblSession:

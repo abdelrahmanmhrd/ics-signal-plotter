@@ -53,11 +53,26 @@ the dialect) and `<slug>_preview.png` (the exact strokes).
 
 ## Setup
 
+macOS / Linux:
+
 ```bash
-cd ics-project
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+.venv/bin/python signal_plot.py
 ```
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python signal_plot.py
+```
+
+(On Windows use `py` instead of `python` if it is not on PATH.)
+
+The serial port auto-detects on all platforms; on Windows you can
+also pass it explicitly, e.g. `--port COM3`.
 
 ## Usage
 
