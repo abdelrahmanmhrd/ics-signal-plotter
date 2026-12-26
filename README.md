@@ -31,8 +31,10 @@ the dialect) and `<slug>_preview.png` (the exact strokes).
 ## Plot layout
 
 - 10 cm × 10 cm graph square centered on the paper.
-- Normal mode: 1 cm = 1 unit (10-unit t window). 2x mode: 0.5 cm = 1 unit
-  (20-unit t window).
+- **Mode = units per cm:** mode N means 1 cm = N units.
+  - `1` → 1 cm is 1 unit (10 mm/unit, 10-unit t window)
+  - `3` → 1 cm is 3 units (10/3 mm/unit, 30-unit window)
+  - any positive number works (`0.5` → 1 cm is half a unit, window 5 units)
 - Window auto-centers on the signal's activity; X/Y axes are drawn only
   when the origin (t = 0) is inside the window — a far-shifted signal is
   drawn without axes.
@@ -61,14 +63,15 @@ python3 -m venv .venv
 
 ```bash
 .venv/bin/python signal_plot.py                          # interactive prompt
-.venv/bin/python signal_plot.py "u(t-3)" --mode 1        # normal mode
-.venv/bin/python signal_plot.py "2*sin(2*t-1)+u(t-3)" --mode 2   # 2x mode
+.venv/bin/python signal_plot.py "u(t-3)" --mode 1        # 1 cm = 1 unit
+.venv/bin/python signal_plot.py "sin(t)" --mode 3        # 1 cm = 3 units
 .venv/bin/python signal_plot.py "tan(t)" --no-send        # G-code only, no machine
 ```
 
-Flags: `--mode 1|2`, `--no-send`, `--yes` (skip confirm),
-`--no-preview`, `--port /dev/cu.usbmodem...`, `--up=/--down=` pen
-overrides (e.g. `--down='M3 S20'` for a lighter press).
+Flags: `--mode N` (units per cm, default 1), `--no-send`, `--yes`
+(skip confirm), `--no-preview`, `--port /dev/cu.usbmodem...`,
+`--up=/--down=` pen overrides (e.g. `--down='M3 S20'` for a lighter
+press).
 
 Flow: type signal → pick mode (1 = normal, 2 = 2x) → preview shows
 exactly what the pen draws → `y/N` confirm → G-code streams to GRBL

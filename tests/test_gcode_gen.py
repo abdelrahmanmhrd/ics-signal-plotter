@@ -13,13 +13,41 @@ PEN_UP, PEN_DOWN = gg.PEN_UP_DEFAULT, gg.PEN_DOWN_DEFAULT
 
 
 def build(text, mode=1):
-    cfg = gg.MODES[mode]
+    cfg = gg.mode_config(mode)
     e = SignalExpression(text)
     center = sc.choose_window(e, cfg['window_units'])
     sym, per = sc.classify(e)
     axes = sc.origin_in_window(center, cfg['window_units'])
     return gg.build_plot(e, center, cfg['window_units'], cfg['mm_per_unit'],
                          sym, per, axes=axes), e
+
+
+class TestModeConfig:
+    def test_mode_1_is_1_to_1(self):
+        cfg = gg.mode_config(1)
+        assert cfg['mm_per_unit'] == pytest.approx(10.0)
+        assert cfg['window_units'] == pytest.approx(10.0)
+
+    def test_mode_3_fits_3_units_per_cm(self):
+        cfg = gg.mode_config(3)
+        assert cfg['mm_per_unit'] == pytest.approx(10.0 / 3.0)
+        assert cfg['window_units'] == pytest.approx(30.0)
+
+    def test_mode_2_matches_old_2x(self):
+        cfg = gg.mode_config(2)
+        assert cfg['mm_per_unit'] == pytest.approx(5.0)
+        assert cfg['window_units'] == pytest.approx(20.0)
+
+    def test_mode_must_be_positive(self):
+        with pytest.raises(ValueError):
+            gg.mode_config(0)
+        with pytest.raises(ValueError):
+            gg.mode_config(-2)
+
+    def test_sampling_grows_with_window(self):
+        assert gg.samples_for_window(10.0) >= gg.SAMPLES_MIN
+        assert gg.samples_for_window(100.0) > gg.samples_for_window(10.0)
+        assert gg.samples_for_window(1e9) <= gg.SAMPLES_MAX
 
 
 # ---------------------------------------------------------------------------
@@ -193,8 +221,17 @@ class TestEndToEnd:
         assert not plot['axes_drawn']
         assert plot['n_curve_strokes'] >= 1
 
-    def test_2x_mode_doubles_window(self):
-        plot, _ = build('u(t-9)', mode=2)
+    def test_mode_2_sees_far_shift(self):
+        plot, e = build('u(t-9)', mode=2)
         assert plot['axes_drawn']           # 20-unit window sees the edge
         assert plot['window_units'] == 20.0
         assert plot['mm_per_unit'] == 5.0
+
+    def test_mode_3_window_is_30_units(self):
+        plot, e = build('sin(t)', mode=3)
+        assert plot['window_units'] == pytest.approx(30.0)
+        assert plot['mm_per_unit'] == pytest.approx(10.0 / 3.0)
+        assert plot['axes_drawn']
+        # 30 units fit across the same 100 mm square
+        x0, x1, _y0, _y1 = plot['bbox']
+        assert abs(x0) <= 50.5 and abs(x1) <= 50.5

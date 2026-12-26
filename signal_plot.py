@@ -35,8 +35,8 @@ def parse_args(argv):
         prog='signal_plot',
         description='plot a signal expression on the XY plotter')
     ap.add_argument('expr', nargs='?', help='signal expression, e.g. "u(t-3)"')
-    ap.add_argument('--mode', type=int, choices=(1, 2), default=None,
-                    help='1 = normal (1 cm/unit), 2 = 2x (0.5 cm/unit)')
+    ap.add_argument('--mode', type=float, default=None, metavar='N',
+                    help='scale: N means 1 cm = N units (default 1)')
     ap.add_argument('--no-send', action='store_true',
                     help='generate + preview only, do not touch the machine')
     ap.add_argument('--yes', action='store_true',
@@ -83,12 +83,15 @@ def main(argv=None):
     mode = args.mode
     if mode is None:
         try:
-            mode = int(input('mode (1=normal 1cm/unit, 2=2x 0.5cm/unit): ').strip() or '1')
+            raw = input('mode (units per cm, default 1): ').strip()
+            mode = float(raw) if raw else 1.0
         except ValueError:
-            mode = 1
-        if mode not in gg.MODES:
-            mode = 1
-    cfg = gg.MODES[mode]
+            mode = 1.0
+    try:
+        cfg = gg.mode_config(mode)
+    except ValueError as exc:
+        print(f'[error] {exc}')
+        return 1
 
     sym = sc.classify_symmetry(expr)
     per = sc.classify_periodicity(expr)

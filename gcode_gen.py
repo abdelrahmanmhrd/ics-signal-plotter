@@ -4,8 +4,8 @@ Everything the pen draws is a list of strokes (polylines in mm, machine
 coordinates: (0,0) = pencil tip at the paper center). The 10 cm graph
 square sits centered on the paper:
 
-    normal mode: 10 mm per unit  -> 10-unit t window
-    2x mode:      5 mm per unit  -> 20-unit t window
+    mode N: 1 cm = N units  ->  mm_per_unit = 10/N, t window 10*N units
+    (mode 1: 10 mm/unit, mode 3: 10/3 mm/unit, ...)
 
 Dialect (matches the proven grbl-servo profile): G21 G90, pen up
 ``M3 S40`` / pen down ``M3 S0`` re-emitted statelessly per stroke, feed
@@ -25,25 +25,49 @@ HALF = SQUARE / 2.0     # +/- 50 mm
 FEED = 250.0
 PEN_UP_DEFAULT = 'M3 S40'
 PEN_DOWN_DEFAULT = 'M3 S0'
-SAMPLES = 2400          # curve samples across the window before simplifying
-SIMPLIFY_TOL = 0.04     # mm, perpendicular-distance tolerance
+SAMPLES_PER_UNIT = 240   # curve samples per t-unit before simplifying
+SAMPLES_MIN = 2400
+SAMPLES_MAX = 48000
+SIMPLIFY_TOL = 0.04      # mm, perpendicular-distance tolerance
 
-MODES = {
-    1: {'name': 'normal', 'mm_per_unit': 10.0, 'window_units': 10.0},
-    2: {'name': '2x', 'mm_per_unit': 5.0, 'window_units': 20.0},
-}
+
+def mode_config(ratio):
+    """Layout for mode N, where N means: 1 cm = N units.
+
+    mode 1 -> 1 cm is 1 unit (10 mm/unit, 10-unit window)
+    mode 3 -> 1 cm is 3 units (10/3 mm/unit, 30-unit window)
+    """
+    ratio = float(ratio)
+    if not (math.isfinite(ratio) and ratio > 0):
+        raise ValueError(
+            f'mode must be a positive number of units per cm, got {ratio!r}')
+    return {
+        'ratio': ratio,
+        'name': f'{ratio:g} units/cm',
+        'mm_per_unit': 10.0 / ratio,
+        'window_units': 10.0 * ratio,
+    }
+
+
+def samples_for_window(window_units):
+    """Curve samples across the window (denser for wider windows)."""
+    n = int(window_units * SAMPLES_PER_UNIT)
+    return max(SAMPLES_MIN, min(SAMPLES_MAX, n))
 
 
 # ---------------------------------------------------------------------------
 # curve sampling and clipping
 # ---------------------------------------------------------------------------
 
-def sample_curve(f, center, window_units, mm_per_unit, samples=SAMPLES):
+def sample_curve(f, center, window_units, mm_per_unit,
+                 samples=None):
     """Evaluate the signal across the window.
 
     Returns (x_mm, y_mm) arrays; x spans [-HALF, HALF], y is raw signal
     value scaled to mm (may be inf/nan or beyond the square).
     """
+    if samples is None:
+        samples = samples_for_window(window_units)
     half = window_units / 2.0
     t = np.linspace(center - half, center + half, samples)
     y_units = f(t)
